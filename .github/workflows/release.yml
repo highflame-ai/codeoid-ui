@@ -44,14 +44,18 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Build codeoid-tui
-        run: cargo build --release -p codeoid-tui --target ${{ matrix.target }}
+        env:
+          MATRIX_TARGET: ${{ matrix.target }}
+        run: cargo build --release -p codeoid-tui --target "${MATRIX_TARGET}"
 
       - name: Package tarball
         shell: bash
+        env:
+          MATRIX_TARGET: ${{ matrix.target }}
         run: |
-          DIR="codeoid-tui-${GITHUB_REF_NAME}-${{ matrix.target }}"
+          DIR="codeoid-tui-${GITHUB_REF_NAME}-${MATRIX_TARGET}"
           mkdir "$DIR"
-          cp "target/${{ matrix.target }}/release/codeoid-tui" "$DIR/"
+          cp "target/${MATRIX_TARGET}/release/codeoid-tui" "$DIR/"
           cp README.md LICENSE "$DIR/" 2>/dev/null || true
           tar -czf "${DIR}.tar.gz" "$DIR"
           echo "ASSET=${DIR}.tar.gz" >> "$GITHUB_ENV"
